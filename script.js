@@ -1,0 +1,1 @@
+console.log("UMKM Landing Page berhasil dijalankan!");
