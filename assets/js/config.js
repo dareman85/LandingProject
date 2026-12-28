@@ -1,9 +1,9 @@
 
 const business = {
-    name: "Ayam Bakar Bumbu",
-    description: "Resto & Catering Pilihan Keluarga",
-    logoText: "AB",
-    category: "Kuliner",
+    name: "TOKO ANEKA BUANA",
+    description: "FASHION SERAGAM SEKOLAH ",
+    logoText: "ANBU",
+    category: "Retail",
 
     theme: {
         background: "#777777",
@@ -14,19 +14,19 @@ const business = {
 
     links: [
         {
-            title: "Lokasi Cabang Plaju",
+            title: "Lokasi Toko",
             icon: "📍",
             url: "https://maps.google.com",
             active: true
         },
         {
-            title: "Informasi Catering",
+            title: "Informasi Diskon & Promo",
             icon: "📋",
             url: "https://example.com",
             active: true
         },
         {
-            title: "Daftar Menu",
+            title: "Daftar Barang",
             icon: "🍽️",
             url: "https://example.com",
             active: true
