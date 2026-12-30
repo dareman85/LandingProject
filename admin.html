@@ -30,7 +30,50 @@
             <section class="welcome">
                 <h2>Selamat Datang!</h2>
                 <p>Kelola informasi bisnis UMKM Anda di sini.</p>
+
             </section>
+
+<section class="dashboard-card link-management">
+    <h2>Kelola Link Bisnis</h2>
+
+    <div class="form-group">
+        <label>Nama Tombol</label>
+        <input type="text" id="linkTitle"
+               placeholder="Contoh: Pesan via WhatsApp">
+    </div>
+
+    <div class="form-group">
+        <label>Icon</label>
+        <input type="text" id="linkIcon"
+               placeholder="Contoh: 💬">
+    </div>
+
+    <div class="form-group">
+        <label>URL Link</label>
+        <input type="url" id="linkUrl"
+               placeholder="https://...">
+    </div>
+
+    <div class="form-group">
+        <label>
+            <input type="checkbox" id="linkActive" checked>
+            Aktifkan tombol
+        </label>
+    </div>
+
+    <button type="button" id="saveLink">
+        Tambah Link
+    </button>
+
+    <button type="button" id="cancelEdit" hidden>
+        Batal Edit
+    </button>
+
+    <hr style="margin: 25px 0;">
+
+    <h3>Daftar Link</h3>
+    <div id="linkList"></div>
+</section>
 
             <section class="dashboard-card">
                 <h2>Informasi Bisnis</h2>
@@ -61,6 +104,7 @@
         </main>
     </div>
 
-    <script src="admin.js"></script>
+  <script src="assets/js/config.js"></script>
+<script src="assets/js/admin.js"></script>
 </body>
 </html>

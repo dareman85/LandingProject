@@ -1,62 +1,50 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Mengatur warna tema
+    // Ambil data dari Dashboard Admin
+    const savedBusiness = JSON.parse(
+        localStorage.getItem("umkmBusiness") || "null"
+    );
+
+    // Gunakan data dashboard jika tersedia
+    const currentBusiness = savedBusiness
+        ? {
+            ...business,
+            name: savedBusiness.name || business.name,
+            description: savedBusiness.description || business.description,
+            category: savedBusiness.category || business.category,
+              links: Array.isArray(savedBusiness.links)
+            ? savedBusiness.links
+            : business.links
+        }
+        : business;
+
     const container = document.querySelector(".container");
 
-    container.style.setProperty(
-        "--background",
-        business.theme.background
-    );
+    container.style.setProperty("--background", currentBusiness.theme.background);
+    container.style.setProperty("--button", currentBusiness.theme.button);
+    container.style.setProperty("--accent", currentBusiness.theme.accent);
+    container.style.setProperty("--text", currentBusiness.theme.text);
 
-    container.style.setProperty(
-        "--button",
-        business.theme.button
-    );
+    document.getElementById("logo").textContent = currentBusiness.logoText;
+    document.getElementById("businessName").textContent = currentBusiness.name;
+    document.getElementById("businessDescription").textContent = currentBusiness.description;
+    document.getElementById("businessCategory").textContent = currentBusiness.category;
+    document.getElementById("footerName").textContent = currentBusiness.name;
 
-    container.style.setProperty(
-        "--accent",
-        business.theme.accent
-    );
+    const linkContainer = document.getElementById("businessLinks");
 
-    container.style.setProperty(
-        "--text",
-        business.theme.text
-    );
-
-    // Menampilkan profil bisnis
-    document.getElementById("logo").textContent =
-        business.logoText;
-
-    document.getElementById("businessName").textContent =
-        business.name;
-
-    document.getElementById("businessDescription").textContent =
-        business.description;
-
-    document.getElementById("businessCategory").textContent =
-        business.category;
-
-    document.getElementById("footerName").textContent =
-        business.name;
-
-    // Menampilkan link bisnis
-    const linkContainer =
-        document.getElementById("businessLinks");
-
-    business.links.forEach(function (item) {
+    currentBusiness.links.forEach(function (item) {
 
         if (!item.active) return;
 
-        // Hanya izinkan URL HTTP dan HTTPS
         let safeUrl;
 
         try {
             safeUrl = new URL(item.url);
 
-            if (!["http:", "https:"].includes(safeUrl.protocol)) {
-                return;
-            }
+            if (!["http:", "https:"].includes(safeUrl.protocol)) return;
+
         } catch {
             return;
         }
