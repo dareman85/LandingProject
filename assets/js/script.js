@@ -7,17 +7,20 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
     // Gunakan data dashboard jika tersedia
-    const currentBusiness = savedBusiness
-        ? {
-            ...business,
-            name: savedBusiness.name || business.name,
-            description: savedBusiness.description || business.description,
-            category: savedBusiness.category || business.category,
-              links: Array.isArray(savedBusiness.links)
+   
+const currentBusiness = savedBusiness
+    ? {
+        ...business,
+        name: savedBusiness.name || business.name,
+        description: savedBusiness.description || business.description,
+        category: savedBusiness.category || business.category,
+        links: Array.isArray(savedBusiness.links)
             ? savedBusiness.links
-            : business.links
-        }
-        : business;
+            : business.links,
+        logoText: savedBusiness.logoText || business.logoText,
+        theme: savedBusiness.theme || business.theme
+    }
+    : business;
 
     const container = document.querySelector(".container");
 

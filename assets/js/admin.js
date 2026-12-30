@@ -7,6 +7,14 @@ document.addEventListener("DOMContentLoaded", function () {
     const businessCategory = document.getElementById("businessCategory");
     const saveButton = document.getElementById("saveBusiness");
 
+    // Elemen pengaturan tampilan
+    const logoText = document.getElementById("logoText");
+    const backgroundColor = document.getElementById("backgroundColor");
+    const buttonColor = document.getElementById("buttonColor");
+    const accentColor = document.getElementById("accentColor");
+    const textColor = document.getElementById("textColor");
+    const saveAppearance = document.getElementById("saveAppearance");
+
     // Elemen kelola link
     const linkTitle = document.getElementById("linkTitle");
     const linkIcon = document.getElementById("linkIcon");
@@ -65,6 +73,40 @@ document.addEventListener("DOMContentLoaded", function () {
 
         saveData();
         alert("Informasi bisnis berhasil disimpan!");
+    });
+
+    // Pastikan data tampilan tersedia
+    if (!savedBusiness.theme) {
+        savedBusiness.theme = { ...business.theme };
+    }
+
+    if (!savedBusiness.logoText) {
+        savedBusiness.logoText = business.logoText;
+    }
+
+    // Tampilkan pengaturan yang tersimpan
+    logoText.value = savedBusiness.logoText || "";
+
+    backgroundColor.value = savedBusiness.theme.background;
+    buttonColor.value = savedBusiness.theme.button;
+    accentColor.value = savedBusiness.theme.accent;
+    textColor.value = savedBusiness.theme.text;
+
+    // Simpan pengaturan tampilan
+    saveAppearance.addEventListener("click", function () {
+
+        savedBusiness.logoText = logoText.value.trim() || "UM";
+
+        savedBusiness.theme = {
+            background: backgroundColor.value,
+            button: buttonColor.value,
+            accent: accentColor.value,
+            text: textColor.value
+        };
+
+        saveData();
+
+        alert("Pengaturan tampilan berhasil disimpan!");
     });
 
     // Tampilkan daftar link
