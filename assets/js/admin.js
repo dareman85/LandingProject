@@ -44,6 +44,27 @@ document.addEventListener("DOMContentLoaded", function () {
         return item.id === activeBusinessId;
     });
 
+const userRole = sessionStorage.getItem("userRole");
+
+const currentUserId = sessionStorage.getItem("userId");
+
+const users = JSON.parse(
+    localStorage.getItem("users") || "[]"
+);
+
+const currentUser = users.find(function (user) {
+    return user.id === currentUserId;
+});
+
+if (
+    userRole === "admin_umkm" &&
+    (!currentUser || currentUser.businessId !== activeBusinessId)
+) {
+    alert("Anda tidak memiliki akses ke UMKM ini!");
+    window.location.replace("login.html");
+    return;
+}
+
     if (!activeBusiness) {
         alert("Silakan pilih UMKM terlebih dahulu!");
         window.location.replace("businesses.html");

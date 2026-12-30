@@ -263,3 +263,11 @@ button:hover {
     gap: 15px;
 }
 
+.btn-owner {
+    background: #0f766e;
+    color: white;
+}
+
+.btn-owner:hover {
+    background: #115e59;
+}

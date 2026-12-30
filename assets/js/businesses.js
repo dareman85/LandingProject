@@ -194,16 +194,103 @@ function renderBusinesses() {
 
         });
 
+
+        // =================================
+        // TOMBOL BUAT AKUN OWNER
+        // =================================
+
+        const ownerButton = document.createElement("button");
+        ownerButton.type = "button";
+        ownerButton.textContent = "Buat Akun Owner";
+        ownerButton.className = "btn-owner";
+
+        ownerButton.addEventListener("click", function () {
+
+            // Ambil akun yang sudah ada
+            let users = JSON.parse(
+                localStorage.getItem("users") || "[]"
+            );
+
+            // Cek apakah bisnis sudah punya owner
+            const existingOwner = users.find(function (user) {
+                return (
+                    user.role === "admin_umkm" &&
+                    user.businessId === item.id
+                );
+            });
+
+            if (existingOwner) {
+                alert("UMKM ini sudah memiliki akun Owner!");
+                return;
+            }
+
+            const username = prompt(
+                "Masukkan username untuk " + item.name + ":"
+            );
+
+            if (username === null) return;
+
+            if (username.trim().length < 4) {
+                alert("Username minimal 4 karakter!");
+                return;
+            }
+
+            const cleanUsername = username.trim();
+
+            // Cek username duplikat
+            const duplicate = users.some(function (user) {
+                return user.username.toLowerCase() ===
+                    cleanUsername.toLowerCase();
+            });
+
+            if (duplicate) {
+                alert("Username sudah digunakan!");
+                return;
+            }
+
+            const password = prompt(
+                "Masukkan password minimal 8 karakter:"
+            );
+
+            if (password === null) return;
+
+            if (password.length < 8) {
+                alert("Password minimal 8 karakter!");
+                return;
+            }
+
+            // Buat akun Owner
+            const newUser = {
+                id: "user-" + Date.now(),
+                username: cleanUsername,
+                password: password,
+                role: "admin_umkm",
+                businessId: item.id,
+                active: true
+            };
+
+            users.push(newUser);
+
+            localStorage.setItem(
+                "users",
+                JSON.stringify(users)
+            );
+
+            alert(
+                "Akun Owner berhasil dibuat!\n" +
+                "Username: " + cleanUsername
+            );
+
+        });
+
         actions.append(
             manageButton,
             editButton,
-            deleteButton
+            deleteButton,
+            ownerButton
         );
-
         card.append(info, actions);
-
         businessList.appendChild(card);
-
     });
 
 }

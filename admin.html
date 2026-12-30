@@ -7,11 +7,18 @@
     <title>Dashboard UMKM</title>
     <link rel="stylesheet" href="assets/css/admin.css">
       <!-- Proteksi Dashboard -->
-    <script>
-        if (sessionStorage.getItem("adminLogin") !== "true") {
-            window.location.replace("login.html");
-        }
-    </script>
+<script>
+    const loggedIn = sessionStorage.getItem("adminLogin");
+    const role = sessionStorage.getItem("userRole");
+
+    if (loggedIn !== "true") {
+        window.location.replace("login.html");
+    }
+
+    if (role !== "super_admin" && role !== "admin_umkm") {
+        window.location.replace("login.html");
+    }
+</script>
 </head>
 <body>
 
