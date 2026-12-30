@@ -228,3 +228,38 @@ button:hover {
     flex: 1;
 }
 
+/* Tombol manajemen UMKM */
+
+.link-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.link-actions button {
+    padding: 10px 15px;
+}
+
+.btn-edit {
+    background: #e5a126;
+}
+
+.btn-edit:hover {
+    background: #ca8a04;
+}
+
+.btn-delete {
+    background: #dc2626;
+}
+
+.btn-delete:hover {
+    background: #b91c1c;
+}
+
+.link-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+

@@ -60,55 +60,154 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // Tampilkan daftar UMKM
-    function renderBusinesses() {
+function renderBusinesses() {
 
-        businessList.innerHTML = "";
+    businessList.innerHTML = "";
 
-        if (businesses.length === 0) {
-            businessList.textContent =
-                "Belum ada UMKM terdaftar.";
-            return;
-        }
+    if (businesses.length === 0) {
+        businessList.textContent = "Belum ada UMKM terdaftar.";
+        return;
+    }
 
-        businesses.forEach(function (item) {
+    businesses.forEach(function (item, index) {
 
-            const card = document.createElement("div");
-            card.className = "link-item";
+        const card = document.createElement("div");
+        card.className = "link-item";
 
-            const info = document.createElement("div");
-            info.className = "link-info";
+        // Informasi UMKM
+        const info = document.createElement("div");
+        info.className = "link-info";
 
-            const title = document.createElement("strong");
-            title.textContent = item.name;
+        const title = document.createElement("strong");
+        title.textContent = item.name;
 
-            const category = document.createElement("p");
-            category.textContent = item.category;
+        const category = document.createElement("p");
+        category.textContent = item.category;
 
+        info.append(title, category);
 
-info.append(title, category);
+        // Area tombol
+        const actions = document.createElement("div");
+        actions.className = "link-actions";
 
-// Tombol Kelola
-const actions = document.createElement("div");
-actions.className = "link-actions";
+        // =================================
+        // TOMBOL KELOLA
+        // =================================
 
-const manageButton = document.createElement("button");
-manageButton.type = "button";
-manageButton.textContent = "Kelola";
+        const manageButton = document.createElement("button");
+        manageButton.type = "button";
+        manageButton.textContent = "Kelola";
 
-manageButton.addEventListener("click", function () {
-    // Simpan ID UMKM yang dipilih
-    localStorage.setItem(
-        "activeBusinessId",
-        item.id
-    );
-    // Buka dashboard bisnis
-    window.location.href = "admin.html";
-});
-actions.appendChild(manageButton);
-card.append(info, actions);
-businessList.appendChild(card);
-});
+        manageButton.addEventListener("click", function () {
+
+            localStorage.setItem(
+                "activeBusinessId",
+                item.id
+            );
+
+            window.location.href = "admin.html";
+
+        });
+
+        // =================================
+        // TOMBOL EDIT
+        // =================================
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.textContent = "Edit";
+        editButton.className = "btn-edit";
+
+        editButton.addEventListener("click", function () {
+
+            const newName = prompt(
+                "Masukkan nama bisnis baru:",
+                item.name
+            );
+
+            if (newName === null) return;
+
+            if (!newName.trim()) {
+                alert("Nama bisnis tidak boleh kosong!");
+                return;
+            }
+
+            const newCategory = prompt(
+                "Masukkan kategori bisnis:",
+                item.category
+            );
+
+            if (newCategory === null) return;
+
+            if (!newCategory.trim()) {
+                alert("Kategori tidak boleh kosong!");
+                return;
+            }
+
+            item.name = newName.trim();
+            item.category = newCategory.trim();
+
+            // Sinkronkan data dashboard bisnis
+            if (item.data) {
+                item.data.name = item.name;
+                item.data.category = item.category;
+            }
+
+            saveBusinesses();
+            renderBusinesses();
+
+            alert("Data UMKM berhasil diperbarui!");
+
+        });
+
+        // =================================
+        // TOMBOL HAPUS
+        // =================================
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "Hapus";
+        deleteButton.className = "btn-delete";
+
+        deleteButton.addEventListener("click", function () {
+
+            const confirmDelete = confirm(
+                "Yakin ingin menghapus UMKM " +
+                item.name + "?"
+            );
+
+            if (!confirmDelete) return;
+
+            businesses.splice(index, 1);
+
+            // Hapus pilihan aktif jika UMKM tersebut sedang dipilih
+            if (
+                localStorage.getItem("activeBusinessId") === item.id
+            ) {
+                localStorage.removeItem("activeBusinessId");
+            }
+
+            saveBusinesses();
+            renderBusinesses();
+
+            alert("UMKM berhasil dihapus!");
+
+        });
+
+        actions.append(
+            manageButton,
+            editButton,
+            deleteButton
+        );
+
+        card.append(info, actions);
+
+        businessList.appendChild(card);
+
+    });
+
 }
+
     // Tambah UMKM
     addBusiness.addEventListener("click", function () {
 
