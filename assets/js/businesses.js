@@ -85,7 +85,37 @@ function renderBusinesses() {
         category.textContent = item.category;
 
         info.append(title, category);
+// =================================
+// INFORMASI AKUN OWNER
+// =================================
 
+const users = JSON.parse(
+    localStorage.getItem("users") || "[]"
+);
+
+const owner = users.find(function (user) {
+    return (
+        user.role === "admin_umkm" &&
+        user.businessId === item.id
+    );
+});
+
+const ownerInfo = document.createElement("p");
+
+if (owner) {
+
+    ownerInfo.textContent =
+        "Owner: " + owner.username +
+        " | Status: " +
+        (owner.active ? "Aktif" : "Nonaktif");
+
+} else {
+
+    ownerInfo.textContent = "Owner: Belum ada akun";
+
+}
+
+info.appendChild(ownerInfo);
         // Area tombol
         const actions = document.createElement("div");
         actions.className = "link-actions";
