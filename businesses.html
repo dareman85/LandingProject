@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen UMKM</title>
+    <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+
+    <div class="dashboard">
+
+        <aside class="sidebar">
+            <h2>UMKM Platform</h2>
+
+            <nav>
+                <a href="businesses.html" class="active">
+                    Manajemen UMKM
+                </a>
+
+                <a href="admin.html">
+                    Dashboard Bisnis
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <h1>Manajemen UMKM</h1>
+                <button type="button" id="logoutButton">
+                    Logout
+                </button>
+            </header>
+
+            <section class="dashboard-card">
+                <h2>Tambah UMKM Baru</h2>
+
+                <div class="form-group">
+                    <label>Nama Bisnis</label>
+                    <input type="text" id="newBusinessName"
+                           placeholder="Contoh: Laundry Bersih">
+                </div>
+
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <input type="text" id="newBusinessCategory"
+                           placeholder="Contoh: Laundry">
+                </div>
+
+                <button type="button" id="addBusiness">
+                    Tambah UMKM
+                </button>
+            </section>
+
+            <section class="dashboard-card" style="margin-top:25px;">
+                <h2>Daftar UMKM</h2>
+                <div id="businessList"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        if (sessionStorage.getItem("adminLogin") !== "true") {
+            window.location.replace("login.html");
+        }
+    </script>
+
+    <script src="assets/js/businesses.js"></script>
+
+</body>
+</html>

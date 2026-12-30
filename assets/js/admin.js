@@ -29,24 +29,38 @@ document.addEventListener("DOMContentLoaded", function () {
     const cancelEdit = document.getElementById("cancelEdit");
     const linkList = document.getElementById("linkList");
 
-
     // =====================================
-    // 2. AMBIL DATA BISNIS
+    // 2. AMBIL UMKM YANG DIPILIH
     // =====================================
 
-    let savedBusiness = JSON.parse(
-        localStorage.getItem("umkmBusiness") || "null"
+    const businesses = JSON.parse(
+        localStorage.getItem("businesses") || "[]"
     );
+
+    const activeBusinessId =
+        localStorage.getItem("activeBusinessId");
+
+    const activeBusiness = businesses.find(function (item) {
+        return item.id === activeBusinessId;
+    });
+
+    if (!activeBusiness) {
+        alert("Silakan pilih UMKM terlebih dahulu!");
+        window.location.replace("businesses.html");
+        return;
+    }
+
+    let savedBusiness = activeBusiness.data;
 
     if (!savedBusiness) {
         savedBusiness = {
-            name: "",
+            name: activeBusiness.name,
             description: "",
-            category: "",
-            logoText: business.logoText,
+            category: activeBusiness.category,
+            logoText: "UM",
             logoImage: "",
             theme: { ...business.theme },
-            links: [...business.links]
+            links: []
         };
     }
 
@@ -59,25 +73,42 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (!savedBusiness.logoText) {
-        savedBusiness.logoText = business.logoText;
+        savedBusiness.logoText = "UM";
     }
 
     if (!savedBusiness.logoImage) {
         savedBusiness.logoImage = "";
     }
 
-
+   
     // =====================================
     // 3. FUNGSI SIMPAN DATA
     // =====================================
 
     function saveData() {
-        localStorage.setItem(
-            "umkmBusiness",
-            JSON.stringify(savedBusiness)
-        );
-    }
 
+        activeBusiness.data = savedBusiness;
+
+        activeBusiness.name = savedBusiness.name;
+        activeBusiness.category = savedBusiness.category;
+        activeBusiness.description = savedBusiness.description;
+
+        localStorage.setItem(
+            "businesses",
+            JSON.stringify(businesses)
+        );
+
+        // Sinkronisasi sementara untuk UMKM pertama
+        if (
+            businesses.length > 0 &&
+            businesses[0].id === activeBusiness.id
+        ) {
+            localStorage.setItem(
+                "umkmBusiness",
+                JSON.stringify(savedBusiness)
+            );
+        }
+    }
 
     // =====================================
     // 4. INFORMASI BISNIS
@@ -424,5 +455,73 @@ logoutButton.addEventListener("click", function () {
     sessionStorage.removeItem("adminLogin");
     window.location.href = "login.html";
 });
+
+    // =====================================
+    // UBAH PASSWORD ADMIN
+    // =====================================
+
+    const oldPassword = document.getElementById("oldPassword");
+    const newPassword = document.getElementById("newPassword");
+    const confirmPassword = document.getElementById("confirmPassword");
+    const changePassword = document.getElementById("changePassword");
+
+    changePassword.addEventListener("click", function () {
+
+        const oldPass = oldPassword.value;
+        const newPass = newPassword.value;
+        const confirmPass = confirmPassword.value;
+
+        // Ambil password yang tersimpan
+        const credentials = JSON.parse(
+            localStorage.getItem("adminCredentials") ||
+            '{"username":"admin","password":"admin123"}'
+        );
+
+        if (!oldPass || !newPass || !confirmPass) {
+            alert("Semua kolom password wajib diisi!");
+            return;
+        }
+
+        if (oldPass !== credentials.password) {
+            alert("Password lama salah!");
+            oldPassword.focus();
+            return;
+        }
+
+        if (newPass.length < 8) {
+            alert("Password baru minimal 8 karakter!");
+            newPassword.focus();
+            return;
+        }
+
+        if (newPass !== confirmPass) {
+            alert("Konfirmasi password tidak cocok!");
+            confirmPassword.focus();
+            return;
+        }
+
+        if (newPass === oldPass) {
+            alert("Password baru harus berbeda!");
+            return;
+        }
+
+        credentials.password = newPass;
+
+        localStorage.setItem(
+            "adminCredentials",
+            JSON.stringify(credentials)
+        );
+
+        oldPassword.value = "";
+        newPassword.value = "";
+        confirmPassword.value = "";
+
+        alert("Password berhasil diubah! Silakan login kembali.");
+        // Hapus sesi login
+        sessionStorage.removeItem("adminLogin");
+        // Arahkan ke halaman login
+        window.location.replace("login.html");
+
+    });
 
 }); // Penutup DOMContentLoaded

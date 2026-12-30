@@ -217,5 +217,14 @@ button:hover {
     height: 100%;
     object-fit: contain;
 }
+.link-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
 
+.link-info {
+    flex: 1;
+}
 

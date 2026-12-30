@@ -10,15 +10,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
         event.preventDefault();
 
-        const user = username.value.trim();
-        const pass = password.value;
+        const credentials = JSON.parse(
+            localStorage.getItem("adminCredentials") ||
+            '{"username":"admin","password":"admin123"}'
+        );
 
-        // Akun demo sementara
-        if (user === "admin" && pass === "admin123") {
+        if (
+            username.value.trim() === credentials.username &&
+            password.value === credentials.password
+        ) {
 
             sessionStorage.setItem("adminLogin", "true");
-
-            window.location.href = "admin.html";
+            window.location.href = "businesses.html";
+            //window.location.href = "admin.html";
 
         } else {
 
