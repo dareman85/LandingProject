@@ -1,21 +1,26 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Elemen informasi bisnis
+    // =====================================
+    // 1. AMBIL ELEMEN HTML
+    // =====================================
+
     const businessName = document.getElementById("businessName");
     const businessDescription = document.getElementById("businessDescription");
     const businessCategory = document.getElementById("businessCategory");
     const saveButton = document.getElementById("saveBusiness");
 
-    // Elemen pengaturan tampilan
     const logoText = document.getElementById("logoText");
     const backgroundColor = document.getElementById("backgroundColor");
     const buttonColor = document.getElementById("buttonColor");
     const accentColor = document.getElementById("accentColor");
     const textColor = document.getElementById("textColor");
+
+    const logoUpload = document.getElementById("logoUpload");
+    const logoPreview = document.getElementById("logoPreview");
+    const removeLogo = document.getElementById("removeLogo");
     const saveAppearance = document.getElementById("saveAppearance");
 
-    // Elemen kelola link
     const linkTitle = document.getElementById("linkTitle");
     const linkIcon = document.getElementById("linkIcon");
     const linkUrl = document.getElementById("linkUrl");
@@ -24,29 +29,48 @@ document.addEventListener("DOMContentLoaded", function () {
     const cancelEdit = document.getElementById("cancelEdit");
     const linkList = document.getElementById("linkList");
 
-    // Ambil data tersimpan
+
+    // =====================================
+    // 2. AMBIL DATA BISNIS
+    // =====================================
+
     let savedBusiness = JSON.parse(
         localStorage.getItem("umkmBusiness") || "null"
     );
 
-    // Data awal dari config.js belum diperlukan di dashboard.
-    // Jika belum ada data, mulai dengan data kosong.
     if (!savedBusiness) {
         savedBusiness = {
             name: "",
             description: "",
             category: "",
-            links: business.links
+            logoText: business.logoText,
+            logoImage: "",
+            theme: { ...business.theme },
+            links: [...business.links]
         };
     }
 
     if (!Array.isArray(savedBusiness.links)) {
-        savedBusiness.links =  business.links;;
+        savedBusiness.links = [...business.links];
     }
 
-    let editIndex = -1;
+    if (!savedBusiness.theme) {
+        savedBusiness.theme = { ...business.theme };
+    }
 
-    // Simpan seluruh data
+    if (!savedBusiness.logoText) {
+        savedBusiness.logoText = business.logoText;
+    }
+
+    if (!savedBusiness.logoImage) {
+        savedBusiness.logoImage = "";
+    }
+
+
+    // =====================================
+    // 3. FUNGSI SIMPAN DATA
+    // =====================================
+
     function saveData() {
         localStorage.setItem(
             "umkmBusiness",
@@ -54,7 +78,11 @@ document.addEventListener("DOMContentLoaded", function () {
         );
     }
 
-    // Tampilkan informasi bisnis
+
+    // =====================================
+    // 4. INFORMASI BISNIS
+    // =====================================
+
     businessName.value = savedBusiness.name || "";
     businessDescription.value = savedBusiness.description || "";
     businessCategory.value = savedBusiness.category || "";
@@ -72,27 +100,86 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         saveData();
+
         alert("Informasi bisnis berhasil disimpan!");
+
     });
 
-    // Pastikan data tampilan tersedia
-    if (!savedBusiness.theme) {
-        savedBusiness.theme = { ...business.theme };
-    }
 
-    if (!savedBusiness.logoText) {
-        savedBusiness.logoText = business.logoText;
-    }
+    // =====================================
+    // 5. PENGATURAN TAMPILAN
+    // =====================================
 
-    // Tampilkan pengaturan yang tersimpan
-    logoText.value = savedBusiness.logoText || "";
+    logoText.value = savedBusiness.logoText;
 
     backgroundColor.value = savedBusiness.theme.background;
     buttonColor.value = savedBusiness.theme.button;
     accentColor.value = savedBusiness.theme.accent;
     textColor.value = savedBusiness.theme.text;
 
-    // Simpan pengaturan tampilan
+
+    // =====================================
+    // 6. PREVIEW LOGO TERSIMPAN
+    // =====================================
+
+    if (savedBusiness.logoImage) {
+        logoPreview.src = savedBusiness.logoImage;
+        logoPreview.hidden = false;
+        logoPreview.style.display = "block";
+    }
+
+
+    // =====================================
+    // 7. PREVIEW LOGO BARU
+    // =====================================
+
+    logoUpload.addEventListener("change", function () {
+
+        const file = logoUpload.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/png",
+            "image/jpeg",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Format logo harus PNG, JPG, atau WEBP!");
+            logoUpload.value = "";
+            return;
+        }
+
+        if (file.size > 1024 * 1024) {
+            alert("Ukuran logo maksimal 1 MB!");
+            logoUpload.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+
+            logoPreview.src = event.target.result;
+            logoPreview.hidden = false;
+            logoPreview.style.display = "block";
+
+        };
+
+        reader.onerror = function () {
+            alert("Gagal membaca gambar!");
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+
+    // =====================================
+    // 8. SIMPAN PENGATURAN DAN LOGO
+    // =====================================
+
     saveAppearance.addEventListener("click", function () {
 
         savedBusiness.logoText = logoText.value.trim() || "UM";
@@ -104,12 +191,68 @@ document.addEventListener("DOMContentLoaded", function () {
             text: textColor.value
         };
 
-        saveData();
+        const file = logoUpload.files[0];
 
-        alert("Pengaturan tampilan berhasil disimpan!");
+        if (file) {
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+
+                savedBusiness.logoImage = event.target.result;
+
+                saveData();
+
+                alert("Logo dan pengaturan berhasil disimpan!");
+
+            };
+
+            reader.onerror = function () {
+                alert("Gagal menyimpan gambar!");
+            };
+
+            reader.readAsDataURL(file);
+
+        } else {
+
+            saveData();
+
+            alert("Pengaturan tampilan berhasil disimpan!");
+
+        }
+
     });
 
-    // Tampilkan daftar link
+
+    // =====================================
+    // 9. HAPUS LOGO
+    // =====================================
+
+    removeLogo.addEventListener("click", function () {
+
+        if (!confirm("Yakin ingin menghapus logo?")) return;
+
+        savedBusiness.logoImage = "";
+
+        logoPreview.src = "";
+        logoPreview.hidden = true;
+        logoPreview.style.display = "none";
+
+        logoUpload.value = "";
+
+        saveData();
+
+        alert("Logo berhasil dihapus!");
+
+    });
+
+
+    // =====================================
+    // 10. CRUD LINK - TAMPILKAN LINK
+    // =====================================
+
+    let editIndex = -1;
+
     function renderLinks() {
 
         linkList.innerHTML = "";
@@ -149,6 +292,7 @@ document.addEventListener("DOMContentLoaded", function () {
             editButton.className = "btn-edit";
 
             editButton.addEventListener("click", function () {
+
                 editIndex = index;
 
                 linkTitle.value = item.title;
@@ -160,6 +304,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 cancelEdit.hidden = false;
 
                 linkTitle.focus();
+
             });
 
             const deleteButton = document.createElement("button");
@@ -169,23 +314,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
             deleteButton.addEventListener("click", function () {
 
-                if (!confirm("Yakin ingin menghapus link ini?")) {
-                    return;
-                }
+                if (!confirm("Yakin ingin menghapus link ini?")) return;
 
                 savedBusiness.links.splice(index, 1);
+
                 saveData();
                 renderLinks();
+
             });
 
             actions.append(editButton, deleteButton);
             wrapper.append(info, actions);
+
             linkList.appendChild(wrapper);
 
         });
+
     }
 
-    // Tambah atau update link
+
+    // =====================================
+    // 11. TAMBAH DAN UPDATE LINK
+    // =====================================
+
     saveLink.addEventListener("click", function () {
 
         const title = linkTitle.value.trim();
@@ -200,6 +351,7 @@ document.addEventListener("DOMContentLoaded", function () {
         let safeUrl;
 
         try {
+
             safeUrl = new URL(url);
 
             if (!["http:", "https:"].includes(safeUrl.protocol)) {
@@ -207,9 +359,11 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
         } catch {
-            alert("Masukkan URL yang valid, contoh https://wa.me/...");
+
+            alert("Masukkan URL yang valid!");
             linkUrl.focus();
             return;
+
         }
 
         const linkData = {
@@ -230,10 +384,16 @@ document.addEventListener("DOMContentLoaded", function () {
         renderLinks();
 
         alert("Link berhasil disimpan!");
+
     });
 
-    // Reset form
+
+    // =====================================
+    // 12. RESET FORM LINK
+    // =====================================
+
     function resetForm() {
+
         editIndex = -1;
 
         linkTitle.value = "";
@@ -243,11 +403,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
         saveLink.textContent = "Tambah Link";
         cancelEdit.hidden = true;
+
     }
 
     cancelEdit.addEventListener("click", resetForm);
 
-    // Tampilkan daftar saat halaman dibuka
+
+    // =====================================
+    // 13. TAMPILKAN DAFTAR LINK
+    // =====================================
+
     renderLinks();
 
 });

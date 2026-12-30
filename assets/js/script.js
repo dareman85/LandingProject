@@ -18,6 +18,7 @@ const currentBusiness = savedBusiness
             ? savedBusiness.links
             : business.links,
         logoText: savedBusiness.logoText || business.logoText,
+        logoImage: savedBusiness.logoImage || "",
         theme: savedBusiness.theme || business.theme
     }
     : business;
@@ -29,12 +30,24 @@ const currentBusiness = savedBusiness
     container.style.setProperty("--accent", currentBusiness.theme.accent);
     container.style.setProperty("--text", currentBusiness.theme.text);
 
-    document.getElementById("logo").textContent = currentBusiness.logoText;
+   
     document.getElementById("businessName").textContent = currentBusiness.name;
     document.getElementById("businessDescription").textContent = currentBusiness.description;
     document.getElementById("businessCategory").textContent = currentBusiness.category;
     document.getElementById("footerName").textContent = currentBusiness.name;
 
+    const logoElement = document.getElementById("logo");
+
+    if (currentBusiness.logoImage) {
+        const image = document.createElement("img");
+
+        image.src = currentBusiness.logoImage;
+        image.alt = "Logo " + currentBusiness.name;
+
+        logoElement.replaceChildren(image);
+    } else {
+        logoElement.textContent = currentBusiness.logoText;
+    }
     const linkContainer = document.getElementById("businessLinks");
 
     currentBusiness.links.forEach(function (item) {
