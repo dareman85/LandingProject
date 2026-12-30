@@ -415,4 +415,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     renderLinks();
 
+// LOGOUT ADMIN
+const logoutButton = document.getElementById("logoutButton");
+
+logoutButton.addEventListener("click", function () {
+    if (!confirm("Yakin ingin logout?")) return;
+
+    sessionStorage.removeItem("adminLogin");
+    window.location.href = "login.html";
 });
+
+}); // Penutup DOMContentLoaded

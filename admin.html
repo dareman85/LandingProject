@@ -6,6 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard UMKM</title>
     <link rel="stylesheet" href="assets/css/admin.css">
+      <!-- Proteksi Dashboard -->
+    <script>
+        if (sessionStorage.getItem("adminLogin") !== "true") {
+            window.location.replace("login.html");
+        }
+    </script>
 </head>
 <body>
 
@@ -22,10 +28,18 @@
 
         <main class="main-content">
 
-            <header class="topbar">
-                <h1>Dashboard Admin</h1>
-                <span>Administrator</span>
-            </header>
+    <header class="topbar">
+            <h1>Dashboard Admin</h1>
+
+        <div>
+            <span>Administrator</span>
+
+         <button type="button" id="logoutButton"
+                style="margin-left:15px; background:#dc2626;">
+                Logout
+                 </button>
+             </div>
+    </header>
 
             <section class="welcome">
                 <h2>Selamat Datang!</h2>
