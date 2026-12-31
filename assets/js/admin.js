@@ -476,9 +476,8 @@ logoutButton.addEventListener("click", function () {
     sessionStorage.removeItem("adminLogin");
     window.location.href = "login.html";
 });
-
     // =====================================
-    // UBAH PASSWORD ADMIN
+    // UBAH PASSWORD ADMIN / OWNER
     // =====================================
 
     const oldPassword = document.getElementById("oldPassword");
@@ -492,23 +491,26 @@ logoutButton.addEventListener("click", function () {
         const newPass = newPassword.value;
         const confirmPass = confirmPassword.value;
 
-        // Ambil password yang tersimpan
-        const credentials = JSON.parse(
-            localStorage.getItem("adminCredentials") ||
-            '{"username":"admin","password":"admin123"}'
-        );
-
+        // Validasi input
         if (!oldPass || !newPass || !confirmPass) {
             alert("Semua kolom password wajib diisi!");
             return;
         }
 
-        if (oldPass !== credentials.password) {
+        // Pastikan user ditemukan
+        if (!currentUser) {
+            alert("Data akun tidak ditemukan!");
+            return;
+        }
+
+        // Periksa password lama
+        if (oldPass !== currentUser.password) {
             alert("Password lama salah!");
             oldPassword.focus();
             return;
         }
 
+        // Validasi password baru
         if (newPass.length < 8) {
             alert("Password baru minimal 8 karakter!");
             newPassword.focus();
@@ -526,23 +528,23 @@ logoutButton.addEventListener("click", function () {
             return;
         }
 
-        credentials.password = newPass;
+        // Update password pada akun yang sedang login
+        currentUser.password = newPass;
 
         localStorage.setItem(
-            "adminCredentials",
-            JSON.stringify(credentials)
+            "users",
+            JSON.stringify(users)
         );
 
+        // Bersihkan form
         oldPassword.value = "";
         newPassword.value = "";
         confirmPassword.value = "";
 
         alert("Password berhasil diubah! Silakan login kembali.");
+
         // Hapus sesi login
-        sessionStorage.removeItem("adminLogin");
-        // Arahkan ke halaman login
+        sessionStorage.clear();
         window.location.replace("login.html");
-
     });
-
 }); // Penutup DOMContentLoaded
