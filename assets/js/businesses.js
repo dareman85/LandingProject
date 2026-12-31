@@ -313,15 +313,224 @@ info.appendChild(ownerInfo);
 
         });
 
-        actions.append(
-            manageButton,
-            editButton,
-            deleteButton,
-            ownerButton
+// =================================
+// TOMBOL KELOLA OWNER
+// =================================
+
+const manageOwnerButton = document.createElement("button");
+manageOwnerButton.type = "button";
+manageOwnerButton.textContent = "Kelola Owner";
+manageOwnerButton.className = "btn-edit";
+
+manageOwnerButton.disabled = !owner;
+
+manageOwnerButton.addEventListener("click", function () {
+
+    // Ambil ulang daftar user
+    let users = JSON.parse(
+        localStorage.getItem("users") || "[]"
+    );
+
+    const ownerIndex = users.findIndex(function (user) {
+        return (
+            user.role === "admin_umkm" &&
+            user.businessId === item.id
         );
-        card.append(info, actions);
-        businessList.appendChild(card);
     });
+
+    if (ownerIndex === -1) {
+        alert("Akun Owner belum tersedia!");
+        return;
+    }
+
+    const selectedOwner = users[ownerIndex];
+
+    const choice = prompt(
+        "KELOLA AKUN OWNER\n\n" +
+        "Username: " + selectedOwner.username + "\n" +
+        "Status: " +
+        (selectedOwner.active ? "Aktif" : "Nonaktif") +
+        "\n\n" +
+        "1. Aktifkan / Nonaktifkan\n" +
+        "2. Reset Password\n" +
+        "3. Hapus Akun\n\n" +
+        "Masukkan pilihan (1-3):"
+    );
+
+    if (choice === null) return;
+
+    // 1. Aktifkan / Nonaktifkan
+    if (choice === "1") {
+
+        selectedOwner.active = !selectedOwner.active;
+
+        localStorage.setItem(
+            "users",
+            JSON.stringify(users)
+        );
+
+        alert(
+            "Status Owner sekarang: " +
+            (selectedOwner.active ? "Aktif" : "Nonaktif")
+        );
+
+        renderBusinesses();
+        return;
+    }
+
+   // 2. Reset Password
+    if (choice === "2") {
+
+        // Buat popup
+        const overlay = document.createElement("div");
+
+        overlay.style.cssText = `
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        `;
+
+        const modal = document.createElement("div");
+
+        modal.style.cssText = `
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 320px;
+            max-width: 90%;
+            font-family: Arial;
+        `;
+
+        const title = document.createElement("h3");
+        title.textContent = "Reset Password Owner";
+
+        const label = document.createElement("label");
+        label.textContent = "Password Baru";
+
+        const input = document.createElement("input");
+        input.type = "password";
+        input.placeholder = "Minimal 8 karakter";
+
+        input.style.cssText = `
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        `;
+
+        // Tombol Show / Hide
+        const showButton = document.createElement("button");
+        showButton.type = "button";
+        showButton.textContent = "Show";
+
+        showButton.addEventListener("click", function () {
+
+            if (input.type === "password") {
+                input.type = "text";
+                showButton.textContent = "Hide";
+            } else {
+                input.type = "password";
+                showButton.textContent = "Show";
+            }
+
+        });
+
+        // Tombol Simpan
+        const saveButton = document.createElement("button");
+        saveButton.type = "button";
+        saveButton.textContent = "Simpan";
+
+        // Tombol Batal
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.textContent = "Batal";
+
+        saveButton.addEventListener("click", function () {
+
+            const newPassword = input.value;
+
+            if (newPassword.length < 8) {
+                alert("Password minimal 8 karakter!");
+                return;
+            }
+
+            selectedOwner.password = newPassword;
+
+            localStorage.setItem(
+                "users",
+                JSON.stringify(users)
+            );
+
+            document.body.removeChild(overlay);
+
+            alert("Password Owner berhasil direset!");
+
+        });
+
+        cancelButton.addEventListener("click", function () {
+            document.body.removeChild(overlay);
+        });
+
+        modal.append(
+            title,
+            label,
+            input,
+            showButton,
+            document.createElement("br"),
+            document.createElement("br"),
+            saveButton,
+            cancelButton
+        );
+
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        input.focus();
+
+        return;
+    }
+
+        // 3. Hapus Akun
+        if (choice === "3") {
+
+            const confirmDelete = confirm(
+                "Yakin ingin menghapus akun Owner " +
+                selectedOwner.username + "?"
+            );
+
+            if (!confirmDelete) return;
+
+            users.splice(ownerIndex, 1);
+
+            localStorage.setItem(
+                "users",
+                JSON.stringify(users)
+            );
+
+            alert("Akun Owner berhasil dihapus!");
+
+            renderBusinesses();
+            return;
+        }
+
+        alert("Pilihan tidak valid!");
+
+    });
+
+    actions.append(
+        manageButton,
+        editButton,
+        deleteButton,
+        ownerButton,
+        manageOwnerButton
+    );
+            card.append(info, actions);
+            businessList.appendChild(card);
+   });
 
 }
 
