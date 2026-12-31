@@ -57,10 +57,20 @@ const currentUser = users.find(function (user) {
 });
 
 if (
-    userRole === "admin_umkm" &&
-    (!currentUser || currentUser.businessId !== activeBusinessId)
+    !currentUser ||
+    !currentUser.active ||
+    currentUser.role !== userRole ||
+    (
+        userRole === "admin_umkm" &&
+        currentUser.businessId !== activeBusinessId
+    ) ||
+    (
+        userRole !== "admin_umkm" &&
+        userRole !== "super_admin"
+    )
 ) {
-    alert("Anda tidak memiliki akses ke UMKM ini!");
+    alert("Akun tidak aktif atau Anda tidak memiliki akses!");
+    sessionStorage.clear();
     window.location.replace("login.html");
     return;
 }
