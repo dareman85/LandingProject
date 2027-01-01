@@ -24,11 +24,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const linkTitle = document.getElementById("linkTitle");
     const linkIcon = document.getElementById("linkIcon");
     const linkUrl = document.getElementById("linkUrl");
+    const linkIconUpload = document.getElementById("linkIconUpload");
+    const linkIconPreview = document.getElementById("linkIconPreview");
+    const removeLinkIcon = document.getElementById("removeLinkIcon");
+
+    // Menyimpan gambar ikon sementara
+    let selectedIconImage = "";
+    let removeIconImage = false;
+
     const linkActive = document.getElementById("linkActive");
     const saveLink = document.getElementById("saveLink");
     const cancelEdit = document.getElementById("cancelEdit");
     const linkList = document.getElementById("linkList");
-
+    
     // =====================================
     // 2. AMBIL UMKM YANG DIPILIH
     // =====================================
@@ -314,6 +322,65 @@ if (
     // =====================================
 
     let editIndex = -1;
+// =====================================
+// PREVIEW ICON LINK
+// =====================================
+
+linkIconUpload.addEventListener("change", function () {
+
+    const file = linkIconUpload.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+        "image/png",
+        "image/jpeg",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        alert("Format ikon harus PNG, JPG, atau WEBP!");
+        linkIconUpload.value = "";
+        return;
+    }
+
+    if (file.size > 500 * 1024) {
+        alert("Ukuran ikon maksimal 500 KB!");
+        linkIconUpload.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+
+        selectedIconImage = event.target.result;
+        removeIconImage = false;
+
+        linkIconPreview.src = selectedIconImage;
+        linkIconPreview.style.display = "block";
+
+    };
+
+    reader.onerror = function () {
+        alert("Gagal membaca gambar ikon!");
+    };
+
+    reader.readAsDataURL(file);
+
+});
+
+// Hapus ikon custom
+removeLinkIcon.addEventListener("click", function () {
+
+    selectedIconImage = "";
+    removeIconImage = true;
+
+    linkIconUpload.value = "";
+    linkIconPreview.src = "";
+    linkIconPreview.style.display = "none";
+
+});
 
     function renderLinks() {
 
@@ -357,11 +424,24 @@ if (
 
                 editIndex = index;
 
-                linkTitle.value = item.title;
-                linkIcon.value = item.icon || "";
-                linkUrl.value = item.url;
-                linkActive.checked = item.active;
+            linkTitle.value = item.title;
+            linkIcon.value = item.icon || "";
+            linkUrl.value = item.url;
+            linkActive.checked = item.active;
 
+            // Tampilkan ikon custom yang tersimpan
+            selectedIconImage = item.iconImage || "";
+            removeIconImage = false;
+
+            linkIconUpload.value = "";
+
+            if (selectedIconImage) {
+                linkIconPreview.src = selectedIconImage;
+                linkIconPreview.style.display = "block";
+            } else {
+                linkIconPreview.src = "";
+                linkIconPreview.style.display = "none";
+            }
                 saveLink.textContent = "Update Link";
                 cancelEdit.hidden = false;
 
@@ -399,56 +479,63 @@ if (
     // 11. TAMBAH DAN UPDATE LINK
     // =====================================
 
-    saveLink.addEventListener("click", function () {
+   saveLink.addEventListener("click", function () {
 
-        const title = linkTitle.value.trim();
-        const icon = linkIcon.value.trim();
-        const url = linkUrl.value.trim();
+    const title = linkTitle.value.trim();
+    const icon = linkIcon.value.trim();
+    const url = linkUrl.value.trim();
 
-        if (!title || !url) {
-            alert("Nama tombol dan URL wajib diisi!");
-            return;
+    if (!title || !url) {
+        alert("Nama tombol dan URL wajib diisi!");
+        return;
+    }
+
+    let safeUrl;
+
+    try {
+        safeUrl = new URL(url);
+
+        if (!["http:", "https:"].includes(safeUrl.protocol)) {
+            throw new Error("URL tidak valid");
         }
 
-        let safeUrl;
+    } catch {
+        alert("Masukkan URL yang valid!");
+        linkUrl.focus();
+        return;
+    }
 
-        try {
+    // Pertahankan ikon lama ketika edit
+    let existingIconImage = "";
 
-            safeUrl = new URL(url);
+    if (editIndex !== -1) {
+        existingIconImage =
+            savedBusiness.links[editIndex].iconImage || "";
+    }
 
-            if (!["http:", "https:"].includes(safeUrl.protocol)) {
-                throw new Error("URL tidak valid");
-            }
+    const linkData = {
+        title: title,
+        icon: icon,
+        iconImage: removeIconImage
+            ? ""
+            : (selectedIconImage || existingIconImage),
+        url: safeUrl.href,
+        active: linkActive.checked
+    };
 
-        } catch {
+    if (editIndex === -1) {
+        savedBusiness.links.push(linkData);
+    } else {
+        savedBusiness.links[editIndex] = linkData;
+    }
 
-            alert("Masukkan URL yang valid!");
-            linkUrl.focus();
-            return;
+    saveData();
+    resetForm();
+    renderLinks();
 
-        }
+    alert("Link berhasil disimpan!");
 
-        const linkData = {
-            title: title,
-            icon: icon,
-            url: safeUrl.href,
-            active: linkActive.checked
-        };
-
-        if (editIndex === -1) {
-            savedBusiness.links.push(linkData);
-        } else {
-            savedBusiness.links[editIndex] = linkData;
-        }
-
-        saveData();
-        resetForm();
-        renderLinks();
-
-        alert("Link berhasil disimpan!");
-
-    });
-
+});
 
     // =====================================
     // 12. RESET FORM LINK
@@ -457,7 +544,12 @@ if (
     function resetForm() {
 
         editIndex = -1;
+        selectedIconImage = "";
+        removeIconImage = false;
 
+        linkIconUpload.value = "";
+        linkIconPreview.src = "";
+        linkIconPreview.style.display = "none";
         linkTitle.value = "";
         linkIcon.value = "";
         linkUrl.value = "";

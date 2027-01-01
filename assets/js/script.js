@@ -74,7 +74,27 @@ const currentBusiness = savedBusiness
 
         const icon = document.createElement("span");
         icon.className = "link-icon";
-        icon.textContent = item.icon;
+
+        // Jika ada gambar ikon custom
+        if (item.iconImage) {
+
+            const image = document.createElement("img");
+
+            image.src = item.iconImage;
+            image.alt = item.title + " icon";
+
+            image.style.width = "24px";
+            image.style.height = "24px";
+            image.style.objectFit = "contain";
+
+            icon.appendChild(image);
+
+        } else {
+
+    // Jika tidak ada gambar, gunakan ikon bawaan
+    icon.textContent = item.icon || "🔗";
+
+}
 
         const title = document.createElement("span");
         title.textContent = item.title;
